@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aporte — CDB, prefixado ou IPCA+: qual rende mais?</title>
+  <meta name="description" content="Compare CDB pós-fixado, prefixado e IPCA+ com dados ao vivo do Banco Central (Selic, CDI, IPCA e Focus).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#" aria-label="Aporte, início">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>
+        <span class="brand-name">Aporte.</span>
+        <span class="brand-tag">mesa de renda fixa</span>
+      </span>
+    </a>
+    <div class="ticker" id="ticker" aria-label="Indicadores do Banco Central"></div>
+    <button class="btn-refresh" id="refreshBtn" type="button" title="Consultar novamente o Banco Central">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v2.8h-2.8"/></svg>
+      <span id="refreshLabel">Atualizar BCB</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="heroTitle" style="margin-top:0">
+    <div>
+      <p class="eyebrow">Comparador de renda fixa · dados do Banco Central</p>
+      <h1 id="heroTitle">Três aportes.<br>Um vencedor <em>hoje</em>.</h1>
+      <p class="lede">Coloque as taxas e o vencimento de cada um — CDB pós-fixado, prefixado e IPCA+ — e veja qual entrega mais retorno real líquido, com Selic, CDI, inflação e projeções do boletim Focus.</p>
+      <div class="hero-meta" id="heroMeta"></div>
+    </div>
+    <aside class="verdict" id="verdict" aria-live="polite" aria-label="Veredito do cenário base">
+      <div class="stamp" id="stamp">Focus<b>—</b></div>
+      <div>
+        <p class="verdict-kicker" id="verdictKicker">Veredito · cenário base</p>
+        <p class="verdict-title" id="verdictTitle">Calculando…</p>
+      </div>
+      <div class="verdict-value" id="verdictValue"></div>
+      <div class="verdict-stats" id="verdictStats"></div>
+      <p class="verdict-note" id="verdictNote"></p>
+    </aside>
+  </section>
+
+  <!-- PARAMS -->
+  <section class="params" aria-label="Parâmetros da simulação">
+    <div class="param">
+      <label class="param-label" for="amount">Valor investido</label>
+      <div class="param-field">
+        <span class="prefix">R$</span>
+        <input id="amount" type="text" inputmode="decimal" value="10.000" autocomplete="off" spellcheck="false">
+      </div>
+      <span class="param-hint" id="amountHint">Quanto você vai aportar hoje.</span>
+    </div>
+    <div class="param">
+      <span class="param-label">Vencimentos</span>
+      <div class="param-field">
+        <span class="summary-value" id="termsSummary">7 / 7 / 7 anos</span>
+      </div>
+      <span class="param-hint">CDB pós / prefixado / IPCA+ · edite no cartão de cada um.</span>
+    </div>
+    <div class="param">
+      <span class="param-label">Tributação</span>
+      <label class="switch" for="irEnabled">
+        <input type="checkbox" id="irEnabled" checked>
+        <span class="track" aria-hidden="true"></span>
+        <span>Descontar IR regressivo</span>
+      </label>
+      <span class="param-hint" id="irHint"></span>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section aria-labelledby="productsTitle">
+    <div class="sec-head">
+      <h2 id="productsTitle">As três apostas, lado a lado</h2>
+      <p>Taxas e vencimentos são editáveis: clique no número e digite a condição do seu banco ou corretora. O ranking usa o retorno real líquido ao ano, cada produto no seu prazo.</p>
+    </div>
+    <div class="products">
+
+      <article class="product" data-product="cdb" id="card-cdb">
+        <span class="badge">★ Melhor do cenário</span>
+        <div class="product-top">
+          <span class="p-kind">Pós-fixado</span>
+          <label class="exempt" title="Marque para LCI/LCA ou CDB isento"><input type="checkbox" id="cdbExempt"> isento de IR</label>
+        </div>
+        <h3 class="p-title">CDB de <span class="num" id="cdbTitleNum">103%</span> do CDI</h3>
+        <div class="p-rate">
+          <label class="sr-only" for="cdbPct">Percentual do CDI</label>
+          <input id="cdbPct" type="text" inputmode="decimal" value="103" autocomplete="off" spellcheck="false">
+          <span class="unit">% do CDI</span>
+        </div>
+        <div class="p-term">
+          <label for="cdbYears">Vencimento</label>
+          <span class="p-term-field">
+            <input id="cdbYears" type="text" inputmode="decimal" value="7" autocomplete="off" spellcheck="false" aria-label="Vencimento do CDB em anos">
+            <span>anos</span>
+          </span>
+        </div>
+        <p class="p-hint" id="cdbHint"></p>
+        <div class="p-result" id="res-cdb"></div>
+      </article>
+
+      <article class="product" data-product="pre" id="card-pre">
+        <span class="badge">★ Melhor do cenário</span>
+        <div class="product-top">
+          <span class="p-kind">Prefixado</span>
+          <label class="exempt" title="Marque para títulos isentos"><input type="checkbox" id="preExempt"> isento de IR</label>
+        </div>
+        <h3 class="p-title">Prefixado de <span class="num" id="preTitleNum">14,97%</span> ao ano</h3>
+        <div class="p-rate">
+          <label class="sr-only" for="preRate">Taxa fixa ao ano</label>
+          <input id="preRate" type="text" inputmode="decimal" value="14,97" autocomplete="off" spellcheck="false">
+          <span class="unit">% a.a.</span>
+        </div>
+        <div class="p-term">
+          <label for="preYears">Vencimento</label>
+          <span class="p-term-field">
+            <input id="preYears" type="text" inputmode="decimal" value="7" autocomplete="off" spellcheck="false" aria-label="Vencimento do prefixado em anos">
+            <span>anos</span>
+          </span>
+        </div>
+        <p class="p-hint" id="preHint"></p>
+        <div class="p-result" id="res-pre"></div>
+      </article>
+
+      <article class="product" data-product="ipca" id="card-ipca">
+        <span class="badge">★ Melhor do cenário</span>
+        <div class="product-top">
+          <span class="p-kind">Híbrido</span>
+          <label class="exempt" title="Marque para títulos isentos"><input type="checkbox" id="ipcaExempt"> isento de IR</label>
+        </div>
+        <h3 class="p-title">IPCA + <span class="num" id="ipcaTitleNum">7,25%</span> real ao ano</h3>
+        <div class="p-rate">
+          <label class="sr-only" for="ipcaRate">Taxa real ao ano</label>
+          <input id="ipcaRate" type="text" inputmode="decimal" value="7,25" autocomplete="off" spellcheck="false">
+          <span class="unit">% real a.a.</span>
+        </div>
+        <div class="p-term">
+          <label for="ipcaYears">Vencimento</label>
+          <span class="p-term-field">
+            <input id="ipcaYears" type="text" inputmode="decimal" value="7" autocomplete="off" spellcheck="false" aria-label="Vencimento do IPCA+ em anos">
+            <span>anos</span>
+          </span>
+        </div>
+        <p class="p-hint" id="ipcaHint"></p>
+        <div class="p-result" id="res-ipca"></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- MACRO -->
+  <section aria-labelledby="macroTitle">
+    <div class="sec-head">
+      <h2 id="macroTitle">Cenário macro do cálculo</h2>
+      <p>Você escolhe como projetar CDI e IPCA. No modo Focus, o cálculo usa as medianas do boletim mais recente do Banco Central.</p>
+    </div>
+    <div class="panel macro-grid">
+      <div class="macro-controls">
+        <div>
+          <h3>Premissas</h3>
+          <p class="sub" id="macroSub">Média esperada para os próximos anos.</p>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span class="ctrl-label">CDI</span>
+            <div class="seg" role="radiogroup" aria-label="Projeção do CDI">
+              <label><input type="radio" name="cdiMode" value="focus" checked><span>Focus</span></label>
+              <label><input type="radio" name="cdiMode" value="const"><span>Constante</span></label>
+              <label><input type="radio" name="cdiMode" value="manual"><span>Manual</span></label>
+            </div>
+          </div>
+          <div class="ctrl-read" id="cdiRead"></div>
+          <div class="ctrl-manual" id="cdiManualWrap">
+            <label for="cdiManual">CDI médio esperado:</label>
+            <input id="cdiManual" type="text" inputmode="decimal" value="11" autocomplete="off" spellcheck="false">
+            <span>% a.a.</span>
+          </div>
+          <p class="ctrl-note" id="cdiHint"></p>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head">
+            <span class="ctrl-label">IPCA</span>
+            <div class="seg" role="radiogroup" aria-label="Projeção do IPCA">
+              <label><input type="radio" name="ipcaMode" value="focus" checked><span>Focus</span></label>
+              <label><input type="radio" name="ipcaMode" value="const"><span>12 meses</span></label>
+              <label><input type="radio" name="ipcaMode" value="manual"><span>Manual</span></label>
+            </div>
+          </div>
+          <div class="ctrl-read" id="ipcaRead"></div>
+          <div class="ctrl-manual" id="ipcaManualWrap">
+            <label for="ipcaManual">IPCA médio esperado:</label>
+            <input id="ipcaManual" type="text" inputmode="decimal" value="4,5" autocomplete="off" spellcheck="false">
+            <span>% a.a.</span>
+          </div>
+          <p class="ctrl-note" id="ipcaModeHint"></p>
+        </div>
+      </div>
+
+      <div class="macro-table">
+        <div class="ctrl-head">
+          <h3>Projeção ano a ano</h3>
+          <span class="ctrl-note" id="sourceStatus">Consultando o Banco Central…</span>
+        </div>
+        <p class="scroll-hint">Role a tabela para o lado para ver todas as colunas →</p>
+        <div class="table-scroll">
+          <table class="proj" aria-label="Projeção anual de CDI, IPCA e taxas dos produtos">
+            <thead>
+              <tr>
+                <th scope="col">Ano</th>
+                <th scope="col">Selic fim do ano</th>
+                <th scope="col">CDI médio</th>
+                <th scope="col">IPCA</th>
+                <th scope="col">CDB bruto</th>
+                <th scope="col">IPCA+ nominal</th>
+              </tr>
+            </thead>
+            <tbody id="projBody"></tbody>
+          </table>
+        </div>
+        <p class="table-foot" id="projFoot"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAUGES -->
+  <section aria-labelledby="gaugesTitle">
+    <div class="sec-head">
+      <h2 id="gaugesTitle">Réguas de equilíbrio</h2>
+      <p>O ponto em que os produtos empatam em retorno real líquido ao ano, cada um no seu vencimento. Se a projeção ficar do lado certo do ponto, o desafiante vence; se ficar do outro, o favorito leva.</p>
+    </div>
+    <div class="panel gauges" id="gauges"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section aria-label="Metodologia">
+    <details class="method">
+      <summary>
+        <h2>Como o cálculo é feito</h2>
+        <span class="chev">metodologia e fontes</span>
+      </summary>
+      <div class="method-body">
+        <div>
+          <h3>Fontes dos dados</h3>
+          <ul>
+            <li><b>Selic meta</b> — SGS 432, Banco Central.</li>
+            <li><b>CDI</b> — SGS 4389, taxa anualizada.</li>
+            <li><b>IPCA 12 meses</b> — SGS 13522.</li>
+            <li><b>Projeções Focus</b> — Expectativas de Mercado Anuais (mediana, base de cálculo anual), API Olinda do BCB.</li>
+          </ul>
+          <p>O botão <b>Atualizar BCB</b> busca os valores ao vivo. Sem conexão, a página usa um snapshot local identificado no painel de projeção.</p>
+
+          <h3>Projeção do CDI e do IPCA</h3>
+          <p>No modo Focus, a Selic parte da meta atual e segue as medianas de fim de ano do Focus, interpoladas linearmente; o CDI é a Selic projetada menos o spread atual entre Selic e CDI. O IPCA usa a mediana de cada ano. A projeção cobre o maior vencimento informado; depois do último ano do Focus, repete-se a última mediana.</p>
+        </div>
+        <div>
+          <h3>Rentabilidade e impostos</h3>
+          <ul>
+            <li><b>CDB pós:</b> taxa do ano × % do CDI, composta ano a ano até o vencimento dele.</li>
+            <li><b>Prefixado:</b> taxa fixa composta pelo próprio vencimento.</li>
+            <li><b>IPCA+:</b> (1 + taxa real) × (1 + IPCA) − 1 ao ano, até o próprio vencimento.</li>
+            <li><b>IR regressivo</b> sobre o rendimento nominal, com a alíquota do vencimento de cada produto: 22,5% até 180 dias; 20% até 360; 17,5% até 720; 15% acima de 720 dias. A opção “isento” zera o IR (LCI/LCA). IOF não se aplica a prazos acima de 30 dias.</li>
+            <li><b>Acima do IPCA:</b> taxa líquida de cada produto descontada a inflação média do prazo dele, pela relação de Fisher. O ranking usa esse retorno real líquido ao ano.</li>
+          </ul>
+
+          <h3>Réguas de equilíbrio</h3>
+          <p>Cada régua resolve a taxa média constante que iguala o retorno real líquido anualizado dos dois produtos, cada um no seu vencimento e com a tributação do cenário. A régua do CDB contra IPCA+ usa o CDI do cenário escolhido. Não entram risco de crédito, liquidez, FGC nem reinvestimento — prefixado e IPCA+ pressupõem carregar até o vencimento.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <span>Ferramenta educativa. Não é recomendação de investimento. Projeções do Focus não garantem rentabilidade futura.</span>
+    <span style="font-family:var(--mono);font-size:.7rem">Aporte · renda fixa com dados do BCB</span>
+  </footer>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
